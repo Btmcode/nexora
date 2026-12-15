@@ -27,7 +27,9 @@ export function SignUpForm() {
       void (async () => {
         try {
           await authClient.signUp.email({ name, email, password });
-          router.replace("/dashboard");
+          const requested = new URLSearchParams(window.location.search).get("redirectTo");
+          const destination = requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
+          router.replace(destination);
           router.refresh();
         } catch {
           setError("Hesap oluşturulamadı. E-posta adresini kontrol et veya farklı bir adres dene.");
