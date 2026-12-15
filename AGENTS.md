@@ -26,10 +26,19 @@
 - Do not claim email delivery until SMTP is configured and tested.
 - Do not enable public sign-up for launch until email verification, abuse controls, account recovery, privacy disclosures, and support/incident processes are ready.
 
+## AI agent security requirements
+- All teaching roles are AI agents; there are no human instructors in the product operating model.
+- Never describe agents as impossible to manipulate. Enforce permissions and policy outside the model with deterministic server-side checks.
+- Teaching agents are least-privilege, server-only components. No arbitrary SQL, shell, filesystem, unrestricted network, secrets, admin, payment, role, or certificate-management tools.
+- Treat learner input, uploads, retrieved documents, web pages, and tool outputs as untrusted data. Validate every tool call and every write in application services.
+- Derive learner identity from the authenticated session; never accept agent-supplied user identity or enrollment claims.
+- Add bounded tool calls, recursion, context, timeouts, quotas, spend caps, audit events, and fail-closed behavior.
+- Public AI teaching is blocked until prompt-injection, cross-tenant isolation, privacy, rate-limit, output-safety, and incident-response release gates pass.
+
 ## Current known gaps
 - First admin bootstrap awaits the project owner's chosen email (`INITIAL_ADMIN_EMAIL` is not set).
 - Email verification is disabled and production SMTP is not configured.
 - Automated unit/integration/e2e tests and a dependency lockfile are missing.
-- Basic enrolled learner workspace and lesson completion tracking are implemented; video playback, richer progress analytics, assessments, certificate issuance/verification, AI tutor, payments, and VR are not complete.
+- Basic enrolled learner workspace and lesson completion tracking are implemented; video playback, richer progress analytics, assessments, certificate issuance/verification, AI instructor runtime, payments, and VR are not complete.
 - The admin/instructor/dashboard UI is currently English-first; full localization is pending.
 - CSP currently includes `unsafe-inline` for Next.js compatibility; move to nonce-based CSP before higher-assurance production launch.
