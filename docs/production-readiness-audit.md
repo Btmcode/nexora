@@ -38,9 +38,8 @@ The current codebase is a **foundation-stage modular monolith**, not a complete 
 
 ### P1 — learning product completeness
 
-- Build enrolled learner dashboard and protected lesson pages.
-- Enforce enrollment on non-preview lesson content.
-- Add lesson progress write/read endpoints with ownership checks.
+- Basic enrolled learner dashboard, enrollment-protected lesson pages, and lesson progress read/write are implemented.
+- Add video playback, bookmarks, notes, and richer learning analytics.
 - Add assessment/quiz authoring and grading.
 - Add private certificate issuance, QR verification, and revocation workflows.
 - Add course editing, archive, module/lesson editing, ordering, and deletion with audit trails.
