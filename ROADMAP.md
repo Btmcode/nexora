@@ -13,7 +13,7 @@ This roadmap is directional and may change through community discussion.
 - [x] Managed Auth foundation, sign-up / sign-in UI, and protected learner dashboard
 - [ ] End-to-end authentication verification, email verification, and account recovery
 - [x] Bilingual public course catalog, course details, and authenticated self-enrollment
-- [x] Basic instructor course authoring, modules, and lessons\n- [ ] Learner lesson delivery and progress tracking
+- [x] Basic instructor course authoring, modules, and lessons\n- [x] Basic enrolled learner workspace, protected lesson pages, and lesson completion tracking
 - [ ] Progress tracking and assessments
 - [x] Basic role-aware instructor and admin workflows
 - [ ] Private course-completion credentials with verification and revocation

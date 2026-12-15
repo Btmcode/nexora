@@ -30,6 +30,6 @@
 - First admin bootstrap awaits the project owner's chosen email (`INITIAL_ADMIN_EMAIL` is not set).
 - Email verification is disabled and production SMTP is not configured.
 - Automated unit/integration/e2e tests and a dependency lockfile are missing.
-- Learner lesson delivery, enrollment-protected lesson content, progress tracking, assessments, certificate issuance/verification, AI tutor, payments, and VR are not complete.
+- Basic enrolled learner workspace and lesson completion tracking are implemented; video playback, richer progress analytics, assessments, certificate issuance/verification, AI tutor, payments, and VR are not complete.
 - The admin/instructor/dashboard UI is currently English-first; full localization is pending.
 - CSP currently includes `unsafe-inline` for Next.js compatibility; move to nonce-based CSP before higher-assurance production launch.

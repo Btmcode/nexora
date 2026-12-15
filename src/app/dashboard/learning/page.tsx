@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { courses, courseInstructors, courseModules, enrollments, lessonProgress, lessons } from "@/db/schema";
+import { courses, courseModules, enrollments, lessonProgress, lessons } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 
 export const dynamic = "force-dynamic";
