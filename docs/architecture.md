@@ -1,0 +1,58 @@
+# Architecture
+
+## Current shape
+
+NEXORA starts as a modular monolith. The Next.js application owns the public web experience and server-side application endpoints. PostgreSQL is the source of truth for learning and account data.
+
+```
+Browser
+  |
+  v
+Next.js App Router (Vercel)
+  |-- localized public experience (/en, /tr)
+  |-- server routes and future authenticated application modules
+  |
+  v
+Neon PostgreSQL (EU Central)
+  |-- learner profiles
+  |-- courses, modules, lessons
+  |-- enrollments and progress
+  |-- certificates and audit events
+```
+
+## Technology decisions
+
+- Next.js App Router and TypeScript for the web application.
+- Tailwind CSS for responsive UI.
+- Neon PostgreSQL for managed relational storage.
+- Drizzle ORM for typed schema and queries.
+- Vercel for hosting and deployment.
+- AI provider abstraction will be added behind server-side interfaces; provider credentials must never reach the browser.
+- WebXR / Three.js and Unity are separate immersive clients planned for later phases.
+
+## Data boundaries
+
+- The browser must never connect directly to PostgreSQL.
+- Database access belongs in server-only modules and route handlers.
+- Every learner-owned record must be authorized against the authenticated user on the server.
+- Public certificate verification must expose only the minimum information needed to verify authenticity and revocation.
+- Payment webhooks must be signature-verified and idempotent before they mutate entitlements.
+- AI calls must be rate-limited and metered server-side.
+
+## Initial data model
+
+The first schema provides app users, courses, course modules, lessons, enrollments, lesson progress, private course-completion credentials, and audit logs.
+
+Authentication, role administration, payments, assessment authoring, AI conversations, and VR sessions are not enabled yet. They will be added as separate modules with their own migrations and tests.
+
+## Localization
+
+English and Turkish are the initial locales. Public pages are served at /en and /tr; / redirects to /en. User-generated course content must carry an explicit language value.
+
+## Operational principles
+
+- Keep secrets in Vercel environment variables or a dedicated secret manager.
+- Keep local environment files out of Git.
+- Add tests and authorization checks before exposing write endpoints.
+- Use additive database migrations and review schema changes before production application.
+- Do not describe NEXORA as an accredited university or claim academic degree authority. Credentials are private course-completion records unless an appropriate accreditation is obtained.
