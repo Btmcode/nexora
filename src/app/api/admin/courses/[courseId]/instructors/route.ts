@@ -36,6 +36,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ c
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!actor.roles.includes("admin")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { courseId } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(courseId)) return NextResponse.json({ error: "Invalid course id" }, { status: 400 });
+  const [course] = await db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).limit(1);
+  if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
   let body: { userId?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
   if (!body.userId || !/^[0-9a-f-]{36}$/i.test(body.userId)) return NextResponse.json({ error: "Invalid user id" }, { status: 400 });
