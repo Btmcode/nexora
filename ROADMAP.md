@@ -12,7 +12,8 @@ This roadmap is directional and may change through community discussion.
 ## Learning core
 - [x] Managed Auth foundation, sign-up / sign-in UI, and protected learner dashboard
 - [ ] End-to-end authentication verification and account recovery
-- [ ] Courses, modules, lessons, and enrollments
+- [x] Bilingual public course catalog, course details, and authenticated self-enrollment
+- [ ] Instructor course authoring, modules, lessons, and progress tracking
 - [ ] Progress tracking and assessments
 - [ ] Instructor and admin workflows
 - [ ] Private course-completion credentials with verification and revocation
