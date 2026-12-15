@@ -21,7 +21,9 @@ export function SignInForm() {
       void (async () => {
         try {
           await authClient.signIn.email({ email, password });
-          router.replace("/dashboard");
+          const requested = new URLSearchParams(window.location.search).get("redirectTo");
+          const destination = requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
+          router.replace(destination);
           router.refresh();
         } catch {
           setError("E-posta veya şifre hatalı. Bilgilerini kontrol edip tekrar dene.");
