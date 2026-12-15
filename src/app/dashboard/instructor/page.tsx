@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { asc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { courseInstructors, courses } from "@/db/schema";
+import { getActor } from "@/lib/auth/authorization";
+import { CourseCreateForm } from "@/components/instructor/course-create-form";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Course Studio | NEXORA" };
+
+export default async function InstructorPage() {
+  const actor = await getActor();
+  if (!actor) redirect("/auth/sign-in?redirectTo=%2Fdashboard%2Finstructor");
+  if (!actor.roles.some(role => role === "admin" || role === "instructor")) redirect("/dashboard");
+  const owned = actor.roles.includes("admin")
+    ? await db.select().from(courses).orderBy(asc(courses.createdAt))
+    : await db.select({ id: courses.id, slug: courses.slug, title: courses.title, description: courses.description, language: courses.language, level: courses.level, status: courses.status, createdAt: courses.createdAt, updatedAt: courses.updatedAt })
+      .from(courses).innerJoin(courseInstructors, eq(courseInstructors.courseId, courses.id))
+      .where(eq(courseInstructors.userId, actor.id)).orderBy(asc(courses.createdAt));
+
+  return <main className="min-h-screen px-6 py-10"><div className="mx-auto max-w-6xl">
+    <header className="flex items-center justify-between border-b border-white/10 pb-6">
+      <Link href="/en" className="font-[Manrope] text-xl font-extrabold tracking-[.2em]">NEXORA<span className="text-violet-400">.</span></Link>
+      <Link href="/dashboard" className="text-sm text-slate-400 hover:text-white">← Dashboard</Link>
+    </header>
+    <section className="py-12"><p className="text-xs font-bold tracking-[.22em] text-violet-300">INSTRUCTOR WORKSPACE</p>
+      <h1 className="mt-3 font-[Manrope] text-4xl font-bold">Course Studio</h1>
+      <p className="mt-3 text-slate-400">Create draft courses and prepare structured learning content. Publishing controls are available through the course API.</p>
+      <CourseCreateForm locale="en" />
+      <h2 className="mt-12 text-2xl font-bold">Your courses</h2>
+      <div className="mt-5 space-y-3">{owned.length ? owned.map(course => <article key={course.id} className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+        <div><h3 className="font-semibold">{course.title}</h3><p className="mt-1 text-xs text-slate-500">{course.slug} · {course.language} · {course.level}</p></div>
+        <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-300">{course.status}</span>
+      </article>) : <p className="glass rounded-2xl p-6 text-slate-400">No courses yet. Create your first draft above.</p>}</div>
+    </section>
+  </div></main>;
+}
