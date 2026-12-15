@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq, exists, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { appUserRoles, auditLogs } from "@/db/schema";
+import { appUserRoles, auditLogs, appUsers } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 
 export const runtime = "nodejs";
@@ -18,6 +18,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ use
   let body: { role?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
   if (!["learner", "instructor", "admin"].includes(body.role ?? "")) return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+  const [targetUser] = await db.select({ id: appUsers.id }).from(appUsers).where(eq(appUsers.id, userId)).limit(1);
+  if (!targetUser) return NextResponse.json({ error: "User not found" }, { status: 404 });
   await db.insert(appUserRoles).values({ userId, role: body.role as "learner" | "instructor" | "admin" }).onConflictDoNothing();
   await db.insert(auditLogs).values({ actorUserId: actor.id, action: "user.role_granted", resourceType: "app_user", resourceId: userId });
   return NextResponse.json({ status: "role_granted" }, { status: 200 });
