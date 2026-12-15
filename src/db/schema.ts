@@ -9,12 +9,16 @@ export const enrollmentStatus = pgEnum("enrollment_status", ["active", "complete
 
 export const appUsers = pgTable("app_users", {
   id: uuid("id").defaultRandom().primaryKey(),
+  authUserId: varchar("auth_user_id", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull(),
   displayName: varchar("display_name", { length: 120 }),
   locale: varchar("locale", { length: 8 }).notNull().default("en"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
-}, (table) => [uniqueIndex("app_users_email_uq").on(table.email)]);
+}, (table) => [
+  uniqueIndex("app_users_auth_user_id_uq").on(table.authUserId),
+  uniqueIndex("app_users_email_uq").on(table.email)
+]);
 
 export const courses = pgTable("courses", {
   id: uuid("id").defaultRandom().primaryKey(),
