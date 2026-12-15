@@ -22,15 +22,23 @@ export async function POST(request: Request) {
   const actor = await getActor();
   if (!actor) return jsonError("Unauthorized", 401);
 
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > MAX_BODY_BYTES) return jsonError("Request is too large", 413);
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return jsonError("Content-Type must be application/json", 415);
   }
 
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return jsonError("Invalid request body", 400);
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return jsonError("Request is too large", 413);
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return jsonError("Invalid JSON", 400);
   }
