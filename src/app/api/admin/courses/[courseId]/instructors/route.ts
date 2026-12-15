@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { appUsers, auditLogs, courseInstructors, appUserRoles } from "@/db/schema";
+import { appUsers, auditLogs, courseInstructors, appUserRoles, courses } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 
 export const runtime = "nodejs";
@@ -14,6 +14,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cou
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!actor.roles.includes("admin")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { courseId } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(courseId)) return NextResponse.json({ error: "Invalid course id" }, { status: 400 });
+  const [course] = await db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).limit(1);
+  if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
   let body: { userId?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
   const userId = body.userId;
@@ -28,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cou
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ courseId: string }> }) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  if (origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   const actor = await getActor();
   if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!actor.roles.includes("admin")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
