@@ -2,9 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { courseInstructors, courses } from "@/db/schema";
+import { courseInstructors, courses, courseModules, lessons } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 import { CourseCreateForm } from "@/components/instructor/course-create-form";
+import { CourseEditorCard } from "@/components/instructor/course-editor-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Course Studio | NEXORA" };
@@ -18,6 +19,11 @@ export default async function InstructorPage() {
     : await db.select({ id: courses.id, slug: courses.slug, title: courses.title, description: courses.description, language: courses.language, level: courses.level, status: courses.status, createdAt: courses.createdAt, updatedAt: courses.updatedAt })
       .from(courses).innerJoin(courseInstructors, eq(courseInstructors.courseId, courses.id))
       .where(eq(courseInstructors.userId, actor.id)).orderBy(asc(courses.createdAt));
+
+  const courseIds = owned.map(course => course.id);
+  const moduleRows = courseIds.length ? await db.select().from(courseModules).where(inArray(courseModules.courseId, courseIds)).orderBy(asc(courseModules.position)) : [];
+  const moduleIds = moduleRows.map(module => module.id);
+  const lessonRows = moduleIds.length ? await db.select().from(lessons).where(inArray(lessons.moduleId, moduleIds)).orderBy(asc(lessons.position)) : [];
 
   return <main className="min-h-screen px-6 py-10"><div className="mx-auto max-w-6xl">
     <header className="flex items-center justify-between border-b border-white/10 pb-6">
