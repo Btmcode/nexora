@@ -32,9 +32,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 (redirects to `/en`). The Turkish landing page is available at `/tr`.
+Open http://localhost:3000 (redirects to `/en`). The Turkish landing page is available at `/tr`. Sign-up and sign-in are available at `/auth/sign-up` and `/auth/sign-in`.
 
-For checks, run `npm run typecheck` and `npm run build`. The Neon connection is configured through `DATABASE_URL`; never commit `.env.local`.
+For checks, run `npm run typecheck` and `npm run build`. The Neon connection is configured through `DATABASE_URL`; Managed Auth uses `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Copy these from the Neon project / deployment configuration into `.env.local`; never commit `.env.local`.
 
 ## Project structure
 
