@@ -6,6 +6,7 @@ import {
 export const courseStatus = pgEnum("course_status", ["draft", "published", "archived"]);
 export const courseLevel = pgEnum("course_level", ["beginner", "intermediate", "advanced"]);
 export const enrollmentStatus = pgEnum("enrollment_status", ["active", "completed", "cancelled"]);
+export const appRole = pgEnum("app_role", ["learner", "instructor", "admin"]);
 
 export const appUsers = pgTable("app_users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -100,3 +101,18 @@ export const auditLogs = pgTable("audit_logs", {
   resourceId: varchar("resource_id", { length: 160 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [index("audit_logs_created_at_idx").on(table.createdAt)]);
+
+
+export const appUserRoles = pgTable("app_user_roles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => appUsers.id, { onDelete: "cascade" }),
+  role: appRole("role").notNull().default("learner"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [uniqueIndex("app_user_roles_user_role_uq").on(table.userId, table.role), index("app_user_roles_role_idx").on(table.role)]);
+
+export const courseInstructors = pgTable("course_instructors", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  courseId: uuid("course_id").notNull().references(() => courses.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => appUsers.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [uniqueIndex("course_instructors_course_user_uq").on(table.courseId, table.userId), index("course_instructors_user_idx").on(table.userId)]);
