@@ -18,7 +18,9 @@ NEXORA is being built as a modular learning environment that combines structured
 
 - Next.js App Router + TypeScript
 - Tailwind CSS
-- PostgreSQL (planned: Neon) + Drizzle ORM
+- Neon PostgreSQL (EU Central) + Drizzle ORM
+- Neon Managed Auth (Better Auth)
+- Vercel production deployment
 - Vercel deployment
 - WebXR / Three.js (planned)
 - Unity client (planned)
@@ -34,13 +36,15 @@ npm run dev
 
 Open http://localhost:3000 (redirects to `/en`). The Turkish landing page is available at `/tr`. Sign-up and sign-in are available at `/auth/sign-up` and `/auth/sign-in`.
 
-For checks, run `npm run typecheck` and `npm run build`. The Neon connection is configured through `DATABASE_URL`; Managed Auth uses `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Copy these from the Neon project / deployment configuration into `.env.local`; never commit `.env.local`.
+For checks, run `npm run typecheck` and `npm run build`. The Neon connection is configured through `DATABASE_URL`; Managed Auth uses `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Copy these from the Neon project / deployment configuration into `.env.local`; never commit `.env.local. The current foundation includes basic course authoring, module/lesson creation, instructor assignments, and role-aware admin UI. Email verification, account recovery, student lesson delivery/progress, assessments, AI tutor, payments, and VR are not yet production-ready.
 
 ## Project structure
 
 ```
-apps/web/          Next.js application
-packages/          Shared packages (added incrementally)
+src/app/           Next.js App Router application
+src/components/    Shared UI components
+src/db/            Drizzle schema and database client
+src/lib/           Server-side application services
 docs/              Architecture and project documentation
 ```
 
