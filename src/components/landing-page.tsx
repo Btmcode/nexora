@@ -55,9 +55,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <div className="hidden gap-8 text-sm text-slate-300 md:flex">
         <a href="#vision">{t.nav[0]}</a><a href="#experience">{t.nav[1]}</a><a href="https://github.com/Btmcode/nexora">{t.nav[2]} ↗</a>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <a href={`/${other}`} aria-label={other === "en" ? "Switch to English" : "Türkçe'ye geç"} className="rounded-full border border-white/15 px-3 py-2 text-xs font-bold uppercase text-slate-300 hover:bg-white/10">{other}</a>
-        <a href="https://github.com/Btmcode/nexora" className="hidden rounded-full border border-white/20 px-5 py-2.5 text-sm hover:bg-white/10 sm:inline-flex">{t.join} ↗</a>
+        <a href="/auth/sign-in" className="hidden rounded-full px-3 py-2 text-sm text-slate-300 hover:bg-white/10 sm:inline-flex">{locale === "en" ? "Sign in" : "Giriş yap"}</a>
+        <a href="/auth/sign-up" className="rounded-full bg-violet-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-400">{locale === "en" ? "Get started" : "Hemen başla"}</a>
       </div>
     </nav>
     <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-6 pb-28 pt-20 lg:grid-cols-[1.05fr_.95fr] lg:pt-28">
