@@ -6,16 +6,16 @@ This roadmap is directional and may change through community discussion.
 - [x] Public repository and project identity
 - [x] Initial bilingual-ready web foundation
 - [ ] English / Turkish route localization
-- [ ] CI checks and automated tests
+- [x] Basic GitHub CI typecheck/build workflow\n- [ ] Automated unit, integration, and end-to-end tests\n- [ ] Reproducible dependency lockfile
 - [ ] Architecture decision records
 
 ## Learning core
 - [x] Managed Auth foundation, sign-up / sign-in UI, and protected learner dashboard
-- [ ] End-to-end authentication verification and account recovery
+- [ ] End-to-end authentication verification, email verification, and account recovery
 - [x] Bilingual public course catalog, course details, and authenticated self-enrollment
-- [ ] Instructor course authoring, modules, lessons, and progress tracking
+- [x] Basic instructor course authoring, modules, and lessons\n- [ ] Learner lesson delivery and progress tracking
 - [ ] Progress tracking and assessments
-- [ ] Instructor and admin workflows
+- [x] Basic role-aware instructor and admin workflows
 - [ ] Private course-completion credentials with verification and revocation
 
 ## Intelligence
