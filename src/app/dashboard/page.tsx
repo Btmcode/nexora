@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth/server";
 import { db } from "@/db";
 import { appUsers } from "@/db/schema";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { getActor } from "@/lib/auth/authorization";
 
 export const metadata = { title: "Dashboard | NEXORA" };
 
@@ -26,10 +27,12 @@ async function DashboardContent() {
     }
   });
 
+  const actor = await getActor();
   return <section className="py-16">
     <p className="text-xs font-bold tracking-[.22em] text-violet-300">LEARNER SPACE</p>
     <h1 className="mt-4 font-[Manrope] text-4xl font-bold">Hoş geldin, {session.user.name || "öğrenci"}.</h1>
     <p className="mt-4 max-w-2xl leading-7 text-slate-400">NEXORA öğrenme alanının ilk sürümü hazır. Ders kataloğu, kayıtlar ve öğrenme ilerlemesi sonraki modüllerde burada yer alacak.</p>
+    <div className="mt-8 flex flex-wrap gap-3">{actor?.roles.includes("admin") ? <Link href="/dashboard/admin" className="rounded-xl bg-violet-500 px-4 py-3 text-sm font-semibold text-white">Admin Console</Link> : null}{actor?.roles.some(role => role === "admin" || role === "instructor") ? <Link href="/dashboard/instructor" className="rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-slate-200">Course Studio</Link> : null}</div>
     <div className="glass mt-10 rounded-3xl p-7">
       <p className="text-sm text-slate-400">Hesap</p>
       <p className="mt-2 text-lg font-semibold">{session.user.email}</p>
