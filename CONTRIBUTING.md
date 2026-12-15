@@ -6,7 +6,7 @@ Thank you for helping build NEXORA.
 1. Open or comment on an issue before large changes.
 2. Fork the repository and create a focused branch.
 3. Keep pull requests small and explain the motivation.
-4. Run `pnpm install`, `pnpm typecheck`, and `pnpm build` before submitting.
+4. Run `npm install`, `npm run typecheck`, and `npm run build` before submitting.
 5. Never commit secrets, credentials, personal data, or production database exports.
 
 ## Standards
