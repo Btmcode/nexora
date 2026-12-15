@@ -43,13 +43,13 @@ Neon PostgreSQL (EU Central)
 
 The first schema provides app users, courses, course modules, lessons, enrollments, lesson progress, private course-completion credentials, and audit logs.
 
-Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. A bilingual public course catalog supports course detail pages and authenticated self-enrollment. Instructor authoring, lesson playback/progress, role administration, payments, assessments, AI conversations, and VR sessions remain future modules with their own migrations and tests.
+Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. A bilingual public course catalog supports course detail pages and authenticated self-enrollment. Basic instructor authoring, module/lesson creation, role administration, and course-instructor assignment are implemented. Learner lesson delivery/progress, assessments, certificate issuance/verification, payments, AI conversations, and VR sessions remain future modules. These modules require automated tests and end-to-end verification before public production use.
 
 ## Localization
 
 English and Turkish are the initial locales. Public pages are served at /en and /tr; / redirects to /en. User-generated course content must carry an explicit language value.
 
-## Operational principles
+## Current authentication and authorization\n\nNeon Managed Auth provides email/password identity and sessions. The application mirrors authenticated identities into `app_users`, stores application roles in `app_user_roles`, and stores per-course instructor assignments in `course_instructors`. Every privileged route must independently resolve the session and verify roles server-side. The `INITIAL_ADMIN_EMAIL` bootstrap is intentionally not configured until the project owner chooses the first administrator.\n\n## Operational principles
 
 - Keep secrets in Vercel environment variables or a dedicated secret manager.
 - Keep local environment files out of Git.
