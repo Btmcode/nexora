@@ -32,11 +32,10 @@ export default async function InstructorPage() {
     </header>
     <section className="py-12"><p className="text-xs font-bold tracking-[.22em] text-violet-300">INSTRUCTOR WORKSPACE</p>
       <h1 className="mt-3 font-[Manrope] text-4xl font-bold">Course Studio</h1>
-      <p className="mt-3 text-slate-400">Create draft courses and prepare structured learning content. Publishing controls are available through the course API.</p>
+      <p className="mt-3 text-slate-400">Create draft courses and prepare structured learning content. Add modules and lessons, then publish your course when it is ready.</p>
       <CourseCreateForm locale="en" />
       <h2 className="mt-12 text-2xl font-bold">Your courses</h2>
-      <div className="mt-5 space-y-3">{owned.length ? owned.map(course => <article key={course.id} className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
-        <div><h3 className="font-semibold">{course.title}</h3><p className="mt-1 text-xs text-slate-500">{course.slug} · {course.language} · {course.level}</p></div>
+      <div className="mt-5 space-y-4">{owned.length ? owned.map(course => <CourseEditorCard key={course.id} course={course} modules={moduleRows.filter(module => module.courseId === course.id).map(module => ({ id: module.id, title: module.title, position: module.position, lessons: lessonRows.filter(lesson => lesson.moduleId === module.id).map(lesson => ({ id: lesson.id, title: lesson.title, durationMinutes: lesson.durationMinutes, isPreview: lesson.isPreview })) }))} />) : <p className="glass rounded-2xl p-6 text-slate-400">No courses yet. Create your first draft above.</p>}</div>
         <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-300">{course.status}</span>
       </article>) : <p className="glass rounded-2xl p-6 text-slate-400">No courses yet. Create your first draft above.</p>}</div>
     </section>
