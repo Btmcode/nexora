@@ -17,7 +17,8 @@ export default async function AdminPage() {
   const users = await db.select({ id: appUsers.id, email: appUsers.email, displayName: appUsers.displayName, createdAt: appUsers.createdAt })
     .from(appUsers).orderBy(desc(appUsers.createdAt)).limit(100);
   const roles = await db.select({ userId: appUserRoles.userId, role: appUserRoles.role }).from(appUserRoles);
-  const courseList = await db.select({ id: courses.id, title: courses.title, slug: courses.slug, status: courses.status }).from(courses).orderBy(asc(courses.title)).limit(100);\n  const assignments = await db.select({ courseId: courseInstructors.courseId, id: appUsers.id, email: appUsers.email, displayName: appUsers.displayName }).from(courseInstructors).innerJoin(appUsers, eq(appUsers.id, courseInstructors.userId));
+  const courseList = await db.select({ id: courses.id, title: courses.title, slug: courses.slug, status: courses.status }).from(courses).orderBy(asc(courses.title)).limit(100);
+  const assignments = await db.select({ courseId: courseInstructors.courseId, id: appUsers.id, email: appUsers.email, displayName: appUsers.displayName }).from(courseInstructors).innerJoin(appUsers, eq(appUsers.id, courseInstructors.userId));
   const roleMap = new Map<string, string[]>();
   for (const row of roles) roleMap.set(row.userId, [...(roleMap.get(row.userId) ?? []), row.role]);
   return <main className="min-h-screen px-6 py-10"><div className="mx-auto max-w-6xl">
