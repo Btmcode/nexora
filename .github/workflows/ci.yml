@@ -7,6 +7,11 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@ep-ci.eu-central-1.aws.neon.tech/nexora?sslmode=require
+      NEON_AUTH_BASE_URL: https://auth.example.invalid
+      NEON_AUTH_COOKIE_SECRET: ci-only-secret-not-used-at-runtime-1234567890
+      NEON_AUTH_JWKS_URL: https://auth.example.invalid/.well-known/jwks.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
