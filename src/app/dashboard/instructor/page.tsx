@@ -36,8 +36,6 @@ export default async function InstructorPage() {
       <CourseCreateForm locale="en" />
       <h2 className="mt-12 text-2xl font-bold">Your courses</h2>
       <div className="mt-5 space-y-4">{owned.length ? owned.map(course => <CourseEditorCard key={course.id} course={course} modules={moduleRows.filter(module => module.courseId === course.id).map(module => ({ id: module.id, title: module.title, position: module.position, lessons: lessonRows.filter(lesson => lesson.moduleId === module.id).map(lesson => ({ id: lesson.id, title: lesson.title, durationMinutes: lesson.durationMinutes, isPreview: lesson.isPreview })) }))} />) : <p className="glass rounded-2xl p-6 text-slate-400">No courses yet. Create your first draft above.</p>}</div>
-        <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-300">{course.status}</span>
-      </article>) : <p className="glass rounded-2xl p-6 text-slate-400">No courses yet. Create your first draft above.</p>}</div>
     </section>
   </div></main>;
 }
