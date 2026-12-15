@@ -29,7 +29,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ l
     ? await db.select().from(lessons).where(inArray(lessons.moduleId, moduleIds)).orderBy(asc(lessons.position))
     : [];
 
-  const totalDuration = courseLessons.reduce((total, lesson) => total + lesson.durationMinutes, 0);\n  const levelLabel = isTurkish\n    ? ({ beginner: "BAŞLANGIÇ SEVİYESİ", intermediate: "ORTA SEVİYE", advanced: "İLERİ SEVİYE" } as const)[course.level]\n    : ({ beginner: "BEGINNER LEVEL", intermediate: "INTERMEDIATE LEVEL", advanced: "ADVANCED LEVEL" } as const)[course.level];\n\n  return <main className="min-h-screen px-6 py-12">
+  const totalDuration = courseLessons.reduce((total, lesson) => total + lesson.durationMinutes, 0);
+  const levelLabel = isTurkish
+    ? ({ beginner: "BAŞLANGIÇ SEVİYESİ", intermediate: "ORTA SEVİYE", advanced: "İLERİ SEVİYE" } as const)[course.level]
+    : ({ beginner: "BEGINNER LEVEL", intermediate: "INTERMEDIATE LEVEL", advanced: "ADVANCED LEVEL" } as const)[course.level];
+
+  return <main className="min-h-screen px-6 py-12">
     <div className="mx-auto max-w-5xl">
       <Link href={`/${locale}/courses`} className="text-sm text-slate-400 hover:text-white">← {isTurkish ? "Kurs kataloğu" : "Course catalog"}</Link>
       <section className="glass mt-8 rounded-[2rem] p-8 sm:p-12">
