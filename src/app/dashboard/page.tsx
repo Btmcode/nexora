@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
+import { db } from "@/db";
+import { appUsers } from "@/db/schema";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export const metadata = { title: "Dashboard | NEXORA" };
@@ -8,6 +10,20 @@ export const metadata = { title: "Dashboard | NEXORA" };
 export default async function DashboardPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
+
+  await db.insert(appUsers).values({
+    authUserId: session.user.id,
+    email: session.user.email,
+    displayName: session.user.name,
+    locale: "en"
+  }).onConflictDoUpdate({
+    target: appUsers.authUserId,
+    set: {
+      email: session.user.email,
+      displayName: session.user.name,
+      updatedAt: new Date()
+    }
+  });
 
   return <main className="min-h-screen px-6 py-10">
     <div className="mx-auto max-w-6xl">
