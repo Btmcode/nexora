@@ -25,15 +25,16 @@ NEXORA is being built as a modular learning environment that combines structured
 
 ## Getting started
 
-Requirements: Node.js 20.9+ and pnpm 9+.
+Requirements: Node.js 22+ and npm.
 
 ```bash
-corepack enable
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 (redirects to `/en`). The Turkish landing page is available at `/tr`.
+
+For checks, run `npm run typecheck` and `npm run build`. The Neon connection is configured through `DATABASE_URL`; never commit `.env.local`.
 
 ## Project structure
 
