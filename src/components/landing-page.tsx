@@ -53,7 +53,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
     <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-7">
       <a href={`/${locale}`} className="font-[Manrope] text-2xl font-extrabold tracking-[.22em]">NEXORA<span className="text-violet-400">.</span></a>
       <div className="hidden gap-8 text-sm text-slate-300 md:flex">
-        <a href="#vision">{t.nav[0]}</a><a href="#experience">{t.nav[1]}</a><a href="https://github.com/Btmcode/nexora">{t.nav[2]} ↗</a>
+        <a href="#vision">{t.nav[0]}</a><a href="#experience">{t.nav[1]}</a><a href={`/${locale}/courses`}>{locale === "en" ? "Courses" : "Kurslar"}</a><a href="https://github.com/Btmcode/nexora">{t.nav[2]} ↗</a>
       </div>
       <div className="flex items-center gap-2">
         <a href={`/${other}`} aria-label={other === "en" ? "Switch to English" : "Türkçe'ye geç"} className="rounded-full border border-white/15 px-3 py-2 text-xs font-bold uppercase text-slate-300 hover:bg-white/10">{other}</a>
