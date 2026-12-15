@@ -43,7 +43,7 @@ Neon PostgreSQL (EU Central)
 
 The first schema provides app users, courses, course modules, lessons, enrollments, lesson progress, private course-completion credentials, and audit logs.
 
-Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. Role administration, payments, assessment authoring, AI conversations, and VR sessions remain future modules with their own migrations and tests.
+Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. A bilingual public course catalog supports course detail pages and authenticated self-enrollment. Instructor authoring, lesson playback/progress, role administration, payments, assessments, AI conversations, and VR sessions remain future modules with their own migrations and tests.
 
 ## Localization
 
