@@ -21,11 +21,18 @@ This roadmap is directional and may change through community discussion.
 - [x] Basic role-aware instructor and admin workflows
 - [ ] Private course-completion credentials with verification and revocation
 
-## Intelligence
-- [ ] Provider-agnostic AI gateway
-- [ ] Usage quotas and cost controls
-- [ ] Retrieval-augmented learning assistant
-- [ ] Consent, privacy, and audit controls
+## Intelligence — AI-only instructor workforce
+- [x] Product decision: all instructors and learner-support roles are AI agents
+- [x] AI instructor and agent security architecture specification
+- [ ] Provider-agnostic server-side model gateway
+- [ ] Agent registry, typed tool contracts, and deterministic policy enforcement
+- [ ] Usage ledger, per-user quotas, global spend caps, and kill switch
+- [ ] First read-only AI course instructor grounded in published course content
+- [ ] Secure learner-scoped retrieval and prompt-injection red-team tests
+- [ ] Narrow learning tools for progress, practice, and notes
+- [ ] Assessment agent with deterministic grading and learner appeal path
+- [ ] Bounded specialist-agent orchestration and audit controls
+- [ ] Privacy, consent, retention, export, and deletion controls
 
 ## Immersive learning
 - [ ] WebXR / Three.js virtual spaces
