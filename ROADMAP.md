@@ -10,7 +10,8 @@ This roadmap is directional and may change through community discussion.
 - [ ] Architecture decision records
 
 ## Learning core
-- [ ] Authentication and learner profiles
+- [x] Managed Auth foundation, sign-up / sign-in UI, and protected learner dashboard
+- [ ] End-to-end authentication verification and account recovery
 - [ ] Courses, modules, lessons, and enrollments
 - [ ] Progress tracking and assessments
 - [ ] Instructor and admin workflows
