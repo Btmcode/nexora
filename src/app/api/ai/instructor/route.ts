@@ -41,6 +41,41 @@ async function reserveUsage(scope: string, windowStart: Date, limit: number) {
   return Boolean(reservation);
 }
 
+async function readBoundedRequestBody(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(body);
+  } catch {
+    return null;
+  }
+}
+
 async function readBoundedResponseBody(response: Response, maxBytes: number): Promise<string | null> {
   if (!response.body) return "";
   const reader = response.body.getReader();
@@ -86,14 +121,14 @@ export async function POST(request: Request) {
     return jsonError("Content-Type must be application/json", 415);
   }
 
-  let rawBody: string;
+  let rawBody: string | null;
   try {
-    rawBody = await request.text();
+    rawBody = await readBoundedRequestBody(request, MAX_BODY_BYTES);
   } catch {
     return jsonError("Invalid request body", 400);
   }
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return jsonError("Request is too large", 413);
+  if (rawBody === null) {
+    return jsonError("Request is too large or is not valid UTF-8", 413);
   }
 
   let body: unknown;
