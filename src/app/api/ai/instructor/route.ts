@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { auditLogs, courseModules, courses, enrollments, lessons } from "@/db/schema";
+import { aiUsageCounters, auditLogs, courseModules, courses, enrollments, lessons } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 
 export const runtime = "nodejs";
@@ -10,9 +10,65 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 16_384;
 const MAX_MESSAGE_CHARS = 4_000;
 const MAX_PROVIDER_RESPONSE_BYTES = 65_536;
+const USER_REQUESTS_PER_MINUTE = 3;
+const USER_REQUESTS_PER_DAY = 30;
+const GLOBAL_REQUESTS_PER_DAY = 500;
 
-function jsonError(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+function jsonError(message: string, status: number, headers?: HeadersInit) {
+  return NextResponse.json({ error: message }, { status, headers });
+}
+
+async function reserveUsage(scope: string, windowStart: Date, limit: number) {
+  const [reservation] = await db.insert(aiUsageCounters)
+    .values({ scope, windowStart, requestCount: 1, updatedAt: new Date() })
+    .onConflictDoUpdate({
+      target: aiUsageCounters.scope,
+      set: {
+        windowStart,
+        requestCount: sql<number>`case when ${aiUsageCounters.windowStart} = ${windowStart} then ${aiUsageCounters.requestCount} + 1 else 1 end`,
+        updatedAt: new Date()
+      },
+      setWhere: or(
+        lt(aiUsageCounters.windowStart, windowStart),
+        and(
+          eq(aiUsageCounters.windowStart, windowStart),
+          lt(aiUsageCounters.requestCount, limit)
+        )
+      )
+    })
+    .returning({ requestCount: aiUsageCounters.requestCount });
+
+  return Boolean(reservation);
+}
+
+async function readBoundedResponseBody(response: Response, maxBytes: number): Promise<string | null> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(body);
 }
 
 export async function POST(request: Request) {
@@ -22,6 +78,9 @@ export async function POST(request: Request) {
 
   const actor = await getActor();
   if (!actor) return jsonError("Unauthorized", 401);
+  if (process.env.AI_INSTRUCTOR_ENABLED !== "true") {
+    return jsonError("The AI instructor is currently disabled.", 503);
+  }
 
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return jsonError("Content-Type must be application/json", 415);
@@ -92,6 +151,36 @@ export async function POST(request: Request) {
     return jsonError("AI provider configuration is invalid.", 503);
   }
 
+  const now = Date.now();
+  const minuteStart = new Date(Math.floor(now / 60_000) * 60_000);
+  const dayStart = new Date(Math.floor(now / 86_400_000) * 86_400_000);
+
+  try {
+    const minuteAllowed = await reserveUsage(`user:${actor.id}:minute`, minuteStart, USER_REQUESTS_PER_MINUTE);
+    if (!minuteAllowed) {
+      const retryAfter = Math.max(1, Math.ceil((minuteStart.getTime() + 60_000 - now) / 1000));
+      return jsonError("You have reached the AI instructor's short-term request limit.", 429, {
+        "Retry-After": String(retryAfter)
+      });
+    }
+
+    const userDailyAllowed = await reserveUsage(`user:${actor.id}:day`, dayStart, USER_REQUESTS_PER_DAY);
+    if (!userDailyAllowed) {
+      const retryAfter = Math.max(1, Math.ceil((dayStart.getTime() + 86_400_000 - now) / 1000));
+      return jsonError("You have reached your daily AI instructor limit.", 429, {
+        "Retry-After": String(retryAfter)
+      });
+    }
+
+    const globalDailyAllowed = await reserveUsage("global:day", dayStart, GLOBAL_REQUESTS_PER_DAY);
+    if (!globalDailyAllowed) {
+      return jsonError("The AI instructor has reached today's service capacity.", 503);
+    }
+  } catch {
+    // Fail closed: a database quota failure must never allow an unmetered provider call.
+    return jsonError("AI usage controls are temporarily unavailable.", 503);
+  }
+
   const systemPrompt = [
     "You are NEXORA, an AI course instructor.",
     "Teach accurately, patiently, and in the learner's language.",
@@ -142,8 +231,8 @@ export async function POST(request: Request) {
     if (!response.headers.get("content-type")?.includes("application/json")) {
       return jsonError("Invalid AI provider response.", 502);
     }
-    const providerBody = await response.text();
-    if (new TextEncoder().encode(providerBody).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
+    const providerBody = await readBoundedResponseBody(response, MAX_PROVIDER_RESPONSE_BYTES);
+    if (providerBody === null) {
       return jsonError("AI provider response is too large.", 502);
     }
 
