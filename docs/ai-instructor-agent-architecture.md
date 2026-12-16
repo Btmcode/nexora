@@ -83,7 +83,7 @@ The model proposes content or a typed action. The policy layer decides whether t
 - Do not provide tools that fetch arbitrary URLs, execute code, run SQL, read environment variables, or write arbitrary files.
 - For retrieval, filter by course publication state, locale, enrollment, and content permissions before sending snippets to a model.
 - Apply output validation, safe Markdown/HTML rendering, URL allowlists, and anti-phishing checks.
-- Use bounded tool-call counts, recursion depth, context size, response size, timeouts, per-user quotas, and provider spend budgets.
+- Use bounded tool-call counts, recursion depth, context size, response size, timeouts, atomic per-user/global request quotas, and provider-side monetary spend budgets.
 - Detect repeated jailbreak attempts, abnormal tool-call patterns, data-exfiltration requests, and cross-tenant access attempts; throttle or terminate sessions.
 - Run a red-team suite against direct prompt injection, indirect injection in documents, multilingual attacks, encoding tricks, tool-output injection, and multi-agent handoffs.
 
@@ -115,7 +115,7 @@ Do not launch public AI teaching until all of the following are verified:
 - Tool permissions are allowlisted and enforced outside the model.
 - Prompt-injection and indirect-injection test suites pass at an agreed threshold.
 - Output rendering, URL handling, content filtering, and sensitive-data checks are tested.
-- Per-user and global rate limits, token budgets, provider spend caps, timeouts, and kill switches work.
+- Per-user and global rate limits, token budgets, provider-side spend caps, timeouts, and kill switches work.
 - Audit events and incident alerts are operational.
 - Privacy notices, consent, retention, deletion, and appeal paths are ready.
 - Provider outage and malformed-output fallback behavior is tested.
