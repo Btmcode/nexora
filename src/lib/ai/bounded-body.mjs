@@ -1,4 +1,4 @@
-export async function readBoundedRequestBody(request: Request, maxBytes: number): Promise<string | null> {
+export async function readBoundedRequestBody(request, maxBytes) {
   if (!request.body) return "";
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
