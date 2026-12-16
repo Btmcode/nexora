@@ -12,6 +12,12 @@ The current migration chain needs a baseline reconciliation before it is safe to
 - `0003_ai_usage_counters.sql` adds bounded AI usage counters.
 - The current repository contains the migration journal but does not yet contain the matching Drizzle snapshot history. Do not run `drizzle-kit generate` or apply this chain to production until the baseline snapshots and the live Neon schema have been reconciled.
 
+## Live Neon baseline observation (2026-12-16)
+
+A read-only inspection of the configured Neon `nexora` database found the application tables already exist, but there is no `public.__drizzle_migrations` table and no `drizzle.__drizzle_migrations` table. The database currently has zero `app_users` rows. The `ai_usage_counters` table is not present yet.
+
+This means the live database is not currently proven to have been created by the checked-in migration chain. In particular, `0000_initial.sql` uses non-idempotent `CREATE TYPE` and `CREATE TABLE` statements for tables that already exist. **Do not run the current chain against this live database.** First establish a baseline/squash strategy from the actual live schema, then test it on a disposable Neon branch. The missing migration tracking table must be reconciled deliberately; do not fabricate historical migration records without verifying each migration's effects.
+
 ## Identity migration rule
 
 Every existing `app_users` row must be mapped to its verified Neon Auth user ID before `auth_user_id` can become NOT NULL. Migration 0001 intentionally fails with an explicit error if any row remains unmapped. Do not use an email address or application UUID as a guessed authentication identity.
