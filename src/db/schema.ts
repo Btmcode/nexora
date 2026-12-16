@@ -1,6 +1,6 @@
 import {
   pgTable, pgEnum, uuid, varchar, text, timestamp, integer,
-  boolean, uniqueIndex, index
+  boolean, uniqueIndex, index, primaryKey
 } from "drizzle-orm/pg-core";
 
 export const courseStatus = pgEnum("course_status", ["draft", "published", "archived"]);
@@ -116,3 +116,18 @@ export const courseInstructors = pgTable("course_instructors", {
   userId: uuid("user_id").notNull().references(() => appUsers.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [uniqueIndex("course_instructors_course_user_uq").on(table.courseId, table.userId), index("course_instructors_user_idx").on(table.userId)]);
+
+
+/**
+ * Atomic, bounded AI request counters. One row per scope is reused as each
+ * time window advances, so the table does not grow with every request.
+ */
+export const aiUsageCounters = pgTable("ai_usage_counters", {
+  scope: varchar("scope", { length: 200 }).notNull(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  requestCount: integer("request_count").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  primaryKey({ columns: [table.scope] }),
+  index("ai_usage_counters_window_idx").on(table.windowStart)
+]);
