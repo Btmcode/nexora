@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 16_384;
 const MAX_MESSAGE_CHARS = 4_000;
+const MAX_PROVIDER_RESPONSE_BYTES = 65_536;
 
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
@@ -138,7 +139,20 @@ export async function POST(request: Request) {
       return jsonError("The AI instructor is temporarily unavailable.", 502);
     }
 
-    const result: unknown = await response.json();
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      return jsonError("Invalid AI provider response.", 502);
+    }
+    const providerBody = await response.text();
+    if (new TextEncoder().encode(providerBody).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
+      return jsonError("AI provider response is too large.", 502);
+    }
+
+    let result: unknown;
+    try {
+      result = JSON.parse(providerBody);
+    } catch {
+      return jsonError("Invalid AI provider response.", 502);
+    }
     if (!result || typeof result !== "object") return jsonError("Invalid AI provider response.", 502);
     const choices = (result as { choices?: Array<{ message?: { content?: unknown } }> }).choices;
     const answer = choices?.[0]?.message?.content;
