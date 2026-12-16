@@ -3,6 +3,7 @@ import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { aiUsageCounters, auditLogs, courseModules, courses, enrollments, lessons } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
+import { getAIProviderEndpoint } from "@/lib/ai/provider-url.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -176,17 +177,9 @@ export async function POST(request: Request) {
     return jsonError("The AI instructor is not configured yet.", 503);
   }
 
-  let endpoint: URL;
-  try {
-    endpoint = new URL("/v1/chat/completions", baseUrl);
-    if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost" && endpoint.hostname !== "127.0.0.1") {
-      return jsonError("AI provider endpoint must use HTTPS.", 503);
-    }
-    if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
-      return jsonError("AI provider endpoint contains unsupported URL components.", 503);
-    }
-  } catch {
-    return jsonError("AI provider configuration is invalid.", 503);
+  const endpoint = getAIProviderEndpoint(baseUrl);
+  if (!endpoint) {
+    return jsonError("AI provider configuration is invalid or unsafe.", 503);
   }
 
   const now = Date.now();
