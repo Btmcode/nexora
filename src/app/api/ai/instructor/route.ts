@@ -182,6 +182,9 @@ export async function POST(request: Request) {
     if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost" && endpoint.hostname !== "127.0.0.1") {
       return jsonError("AI provider endpoint must use HTTPS.", 503);
     }
+    if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+      return jsonError("AI provider endpoint contains unsupported URL components.", 503);
+    }
   } catch {
     return jsonError("AI provider configuration is invalid.", 503);
   }
@@ -250,7 +253,8 @@ export async function POST(request: Request) {
         ]
       }),
       signal: AbortSignal.timeout(20_000),
-      cache: "no-store"
+      cache: "no-store",
+      redirect: "error"
     });
 
     if (!response.ok) {
