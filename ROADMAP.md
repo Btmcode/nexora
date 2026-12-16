@@ -27,7 +27,8 @@ This roadmap is directional and may change through community discussion.
 - [ ] Provider-agnostic server-side model gateway
 - [ ] Agent registry, typed tool contracts, and deterministic policy enforcement
 - [ ] Usage ledger, per-user quotas, global spend caps, and kill switch
-- [x] First enrolled-learner-only AI instructor API scaffold (single-turn, no tools; provider configuration required)\n- [ ] First read-only AI course instructor grounded in published course content (provider integration, UI, tests, and production controls remain)
+- [x] First enrolled-learner-only AI instructor API scaffold (single-turn, no tools; provider configuration required)
+- [ ] First read-only AI course instructor grounded in published course content (provider integration, UI, tests, and production controls remain)
 - [ ] Secure learner-scoped retrieval and prompt-injection red-team tests
 - [ ] Narrow learning tools for progress, practice, and notes
 - [ ] Assessment agent with deterministic grading and learner appeal path
