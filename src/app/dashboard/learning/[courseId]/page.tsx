@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { courses, courseModules, enrollments, lessonProgress, lessons } from "@/db/schema";
 import { getActor } from "@/lib/auth/authorization";
 import { LessonProgressToggle } from "@/components/learning/lesson-progress-toggle";
+import { AiInstructorChat } from "@/components/learning/ai-instructor-chat";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function LearningCoursePage({ params }: { params: Promise<{
       <div className="mt-7"><div className="flex justify-between text-xs text-slate-400"><span>Course progress</span><span>{completedCount}/{lessonRows.length} lessons · {percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-violet-400" style={{ width: percent + "%" }} /></div></div>
     </section>
     <div className="space-y-5 pb-16">{modules.map(module => <section key={module.id} className="glass rounded-3xl p-6"><h2 className="text-xl font-semibold">{module.position + 1}. {module.title}</h2>{module.description ? <p className="mt-2 text-sm text-slate-400">{module.description}</p> : null}
-      <div className="mt-5 space-y-4">{lessonRows.filter(lesson => lesson.moduleId === module.id).map((lesson,index) => <article key={lesson.id} className="rounded-2xl border border-white/10 bg-slate-950/30 p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{index + 1}. {lesson.title}</h3><p className="mt-1 text-xs text-slate-500">{lesson.durationMinutes} min</p></div><LessonProgressToggle lessonId={lesson.id} initialCompleted={completedIds.has(lesson.id)} /></div>{lesson.content ? <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-300">{lesson.content}</div> : <p className="mt-4 text-sm text-slate-500">Lesson content will be added by the instructor.</p>}</article>)}</div>
+      <div className="mt-5 space-y-4">{lessonRows.filter(lesson => lesson.moduleId === module.id).map((lesson,index) => <article key={lesson.id} className="rounded-2xl border border-white/10 bg-slate-950/30 p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{index + 1}. {lesson.title}</h3><p className="mt-1 text-xs text-slate-500">{lesson.durationMinutes} min</p></div><LessonProgressToggle lessonId={lesson.id} initialCompleted={completedIds.has(lesson.id)} /></div>{lesson.content ? <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-300">{lesson.content}</div> : <p className="mt-4 text-sm text-slate-500">Lesson content will be added by the instructor.</p>}<AiInstructorChat lessonId={lesson.id} /></article>)}</div>
     </section>)}</div>
   </div></main>;
 }

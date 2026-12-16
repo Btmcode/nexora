@@ -27,7 +27,10 @@ Neon PostgreSQL (EU Central)
 - Neon PostgreSQL for managed relational storage.
 - Drizzle ORM for typed schema and queries.
 - Vercel for hosting and deployment.
-- AI provider abstraction will be added behind server-side interfaces; provider credentials must never reach the browser.
+- All teaching roles are AI agents; human instructors are not part of the operating model.
+- AI execution is server-side and provider-agnostic. The model proposes content or typed actions; deterministic application policy decides authorization.
+- Agent tools are allowlisted, least-privilege, typed, scoped to the authenticated learner and enrollment, and audited. Agents cannot access arbitrary SQL, shell, secrets, admin, payment, or certificate controls.
+- Learner messages, uploads, retrieved documents, web pages, and tool outputs are untrusted data. Prompt-injection defenses are layered; absolute immunity from model manipulation is not claimed.
 - WebXR / Three.js and Unity are separate immersive clients planned for later phases.
 
 ## Data boundaries
@@ -38,12 +41,13 @@ Neon PostgreSQL (EU Central)
 - Public certificate verification must expose only the minimum information needed to verify authenticity and revocation.
 - Payment webhooks must be signature-verified and idempotent before they mutate entitlements.
 - AI calls must be rate-limited and metered server-side.
+- AI tools must enforce authorization outside the model and fail closed on policy, validation, quota, or authorization failures.
 
 ## Initial data model
 
 The first schema provides app users, courses, course modules, lessons, enrollments, lesson progress, private course-completion credentials, and audit logs.
 
-Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. A bilingual public course catalog supports course detail pages and authenticated self-enrollment. Basic instructor authoring, module/lesson creation, role administration, and course-instructor assignment are implemented. Basic enrolled learner workspace, enrollment-protected lesson content, and lesson completion tracking are implemented. Assessments, certificate issuance/verification, payments, AI conversations, and VR sessions remain future modules. These modules require automated tests and end-to-end verification before public production use.
+Managed Better Auth now provides email/password sign-up, sign-in, session handling, and a protected learner dashboard. The first dashboard visit synchronizes the authenticated identity into the app_users profile table. A bilingual public course catalog supports course detail pages and authenticated self-enrollment. Basic instructor authoring, module/lesson creation, role administration, and course-instructor assignment are implemented. Basic enrolled learner workspace, enrollment-protected lesson content, and lesson completion tracking are implemented. Assessments, certificate issuance/verification, payments, AI instructor conversations, and VR sessions remain future modules. The AI instructor architecture and its security requirements are documented in [docs/ai-instructor-agent-architecture.md](./ai-instructor-agent-architecture.md). These modules require automated tests and end-to-end verification before public production use.
 
 ## Localization
 
