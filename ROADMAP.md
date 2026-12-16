@@ -29,6 +29,7 @@ This roadmap is directional and may change through community discussion.
 - [ ] Usage ledger, per-user quotas, global spend caps, and kill switch
 - [x] First enrolled-learner-only AI instructor API scaffold (single-turn, no tools; provider configuration required)
 - [ ] First read-only AI course instructor grounded in published course content (provider integration, UI, tests, and production controls remain)
+- [x] AI instructor kill switch and atomic per-user/global request ceilings (3/min, 30/day/user, 500/day/global); provider monetary spend cap still required
 - [ ] Secure learner-scoped retrieval and prompt-injection red-team tests
 - [ ] Narrow learning tools for progress, practice, and notes
 - [ ] Assessment agent with deterministic grading and learner appeal path
